@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODE STUDIOS // root@terminal_full_access</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Laboratorio de ingeniería de software y arquitectura de alto rendimiento.">
+    <meta name="theme-color" content="#000000">
+    <style>
+        /* Estilos críticos integrados para asegurar el posicionamiento de la lluvia Matrix */
+        #matrix-background {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 40%; /* Solo en la parte derecha como pediste */
+            height: 100%;
+            z-index: -1; /* Detrás del contenido */
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Clase para la animación de desvanecimiento al entrar en el viewport */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1.2s ease-out, transform 1.2s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-[#000000] text-[#ffffff] min-h-screen selection:bg-[#ffffff] selection:text-[#000000] overflow-x-hidden">
+
+    <canvas id="matrix-background"></canvas>
+
+    <div id="preloader" class="fixed inset-0 bg-black z-[5000] flex flex-col justify-center items-center cursor-pointer">
+        <canvas id="rainCanvas" class="absolute inset-0 opacity-20"></canvas>
+        
+        <div id="ascii-container" class="bash-font relative z-10 text-white"></div>
+        
+        <div id="interaction-prompt" class="hidden text-center z-50 mt-10 relative">
+            <p class="bash-font text-white animate-pulse text-[11px] md:text-sm">
+                [root@codestudios ~]# <span class="border border-white px-3 py-1">./access_granted.sh --init-full-width</span>
+            </p>
+            <p class="text-[9px] mt-6 text-gray-500 uppercase tracking-[0.6em] bash-font">
+                Haga clic o presione ENTER para inicializar la terminal
+            </p>
+        </div>
+    </div>
+
+    <div class="scanline"></div>
+
+    <div id="skill-modal" class="fixed inset-0 z-[3000] hidden flex items-center justify-center bg-black/95 backdrop-blur-md p-4 md:p-12">
+        <div class="border border-white bg-black w-full max-w-2xl p-6 md:p-12 relative shadow-[0_0_80px_rgba(255,255,255,0.05)]">
+            <div class="absolute top-0 left-10 -translate-y-1/2 bg-black px-4 bash-font text-[9px] text-gray-500 uppercase tracking-widest">
+                SYS.INFO_DUMP_STREAM
+            </div>
+            <button onclick="closeSkillModal()" class="absolute top-6 right-8 bash-font text-[10px] hover:line-through transition-all uppercase">
+                [ ESC_SALIR ]
+            </button>
+            
+            <div class="bash-font mt-6">
+                <h3 id="modal-title" class="text-xl md:text-3xl font-bold mb-8 uppercase underline decoration-1 underline-offset-4 tracking-tighter"></h3>
+                <div id="modal-content" class="text-gray-400 space-y-6 text-xs md:text-sm leading-relaxed text-justify">
+                </div>
+            </div>
+            
+            <div class="mt-12 pt-6 border-t border-white/5 bash-font text-[9px] text-gray-600 uppercase tracking-[0.4em]">
+                STATUS: DATA_EXFILTRATION_SUCCESS // [READ_ONLY_ACCESS]
+            </div>
+        </div>
+    </div>
+
+    <div id="blog-view" class="fixed inset-0 z-[4000] hidden bg-black overflow-y-auto">
+        <div class="w-full min-h-screen px-6 md:px-32 py-12 md:py-24">
+            <nav class="mb-20 border-b border-white/10 pb-8 flex justify-between items-center">
+                <div class="bash-font text-[10px] md:text-xs text-gray-500 uppercase tracking-widest" id="blog-path-display">
+                    /root/logs/view_independent_file.sys
+                </div>
+                <button onclick="navigateHome()" class="bash-font text-[9px] border border-white px-4 py-2 hover:bg-white hover:text-black transition-all uppercase tracking-widest">
+                    [ CD .. / VOLVER_A_LA_TERMINAL ]
+                </button>
+            </nav>
+            
+            <article class="max-w-5xl mx-auto">
+                <header class="mb-20">
+                    <div id="blog-meta-detailed" class="bash-font text-[9px] text-gray-600 mb-6 tracking-[0.6em] uppercase"></div>
+                    <h2 id="blog-title-detailed" class="text-4xl md:text-[6rem] font-bold uppercase leading-[0.85] tracking-tighter mb-12"></h2>
+                    <div class="h-[1px] w-24 bg-white/20"></div>
+                </header>
+                
+                <div id="blog-content-detailed" class="bash-font text-gray-400 text-sm md:text-lg leading-relaxed space-y-12">
+                </div>
+            </article>
+
+            <footer class="mt-48 py-20 border-t border-white/5 opacity-20 bash-font text-[9px] tracking-[0.8em] text-center uppercase">
+                End_of_Transmission // System_Node_Archive_2026 // Code_Studios
+            </footer>
+        </div>
+    </div>
+
+    <div id="home-view">
+        <main class="w-full px-6 md:px-16 py-10">
+            
+            <nav class="mb-24 border-b border-white/10 pb-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+                <div class="bash-font text-xs md:text-sm tracking-tighter">
+                    <span class="opacity-40">guest@codestudios:</span><span class="text-white">~</span>$ ls -laR /root/global_system
+                </div>
+                <div class="flex flex-wrap gap-10 text-[10px] uppercase tracking-[0.3em] font-bold bash-font">
+                    <a href="#about" class="hover:text-gray-400 transition-colors">01. EMPRESA</a>
+                    <a href="#skills" class="hover:text-gray-400 transition-colors">02. SKILLS</a>
+                    <a href="#projects" class="hover:text-gray-400 transition-colors">03. PROYECTOS</a>
+                    <a href="#blog" class="hover:text-gray-400 transition-colors">04. BLOG</a>
+                    <a href="#contact" class="bg-white text-black px-4 py-2 hover:invert transition-all">05. CONTACTO</a>
+                </div>
+            </nav>
+
+            <header class="mb-72 mt-24 reveal">
+                <div class="bash-font text-gray-600 mb-4 text-xs md:text-sm uppercase tracking-widest">
+                    > ./display_core_status --priority=critical --verbose
+                </div>
+                <h1 class="text-6xl md:text-[10rem] font-bold tracking-tighter leading-[0.8] mb-14">
+                    CODE_STUDIOS<br>
+                    <span class="typing-effect uppercase">ENGINEERING_</span>
+                </h1>
+                <p class="max-w-4xl text-gray-500 bash-font text-sm md:text-lg leading-relaxed text-justify">
+                    Arquitectura de sistemas de alto rendimiento e investigación de algoritmos críticos. Especialistas en complementar ecosistemas de programación para escalabilidad industrial y automatización forense de grado empresarial.
+                </p>
+            </header>
+
+            <section id="about" class="mb-72 w-full reveal">
+                <div class="bash-font text-gray-600 mb-6 tracking-tighter text-xs uppercase">> cat /root/core/manifesto.sys</div>
+                
+                <div class="border border-white/10 bg-white/[0.01] p-10 md:p-24 relative overflow-hidden">
+                    <div class="grid lg:grid-cols-2 gap-24">
+                        <div class="space-y-14">
+                            <div>
+                                <h3 class="text-white font-bold mb-6 bash-font text-[11px] md:text-xs uppercase underline tracking-widest decoration-white/20 underline-offset-8">
+                                    [ 01. MISION_Y_ADN_TECNICO ]
+                                </h3>
+                                <div class="bash-font text-gray-400 text-sm md:text-base leading-relaxed space-y-8 text-justify">
+                                    <p><span class="text-white opacity-50">[#]</span> Proveemos el complemento de programación completa necesario para automatizaciones industriales y flujos de trabajo empresariales de gran escala.</p>
+                                    <p><span class="text-white opacity-50">[#]</span> Nuestro ADN es el código puro. Nos especializamos en entrar donde otros fallan, optimizando el núcleo de sus sistemas legacy o diseñando arquitecturas de vanguardia desde el kernel.</p>
+                                    <p><span class="text-white opacity-50">[#]</span> Ingeniería de software basada en investigación aplicada. Análisis de la pila completa, desde hardware hasta capas de aplicación, garantizando un rendimiento del 99.9% y lógica algorítmica inquebrantable.</p>
+                                    <p><span class="text-white opacity-50">[#]</span> Implementamos gestión de memoria de bajo nivel y paralelismo masivo para maximizar el rendimiento del hardware existente. Nuestra metodología reduce el overhead del sistema, eliminando cuellos de botella en entornos de alta demanda mediante el despliegue de binarios nativos altamente optimizado</p>
+                                    <p><span class="text-white opacity-50">[#]</span> Desarrollamos bajo el estándar de "Zero Trust" a nivel de aplicación, integrando capas de encriptación AES-256-GCM desde la concepción del sistema. Cada módulo es sometido a auditorías forenses de código para prevenir vectores de ataque y garantizar la integridad de los datos en flujos de trabajo críticos.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="relative">
+                            <div class="border border-white/20 p-4 grayscale bg-black flex flex-col h-full shadow-[15px_15px_0px_rgba(255,255,255,0.03)] group hover:shadow-none transition-all duration-1000">
+                                <div class="flex gap-3 mb-6 opacity-30">
+                                    <div class="w-2 h-2 rounded-full bg-white"></div>
+                                    <div class="w-2 h-2 rounded-full bg-white"></div>
+                                    <div class="w-2 h-2 rounded-full bg-white"></div>
+                                </div>
+                                <div class="flex-1 overflow-hidden relative min-h-[300px]">
+                                    <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&q=80&w=1500" 
+                                         class="w-full h-full object-cover opacity-20 group-hover:opacity-40 transition-opacity duration-1000" 
+                                         alt="System Matrix Core Visualization">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                                </div>
+                                <div class="mt-6 bash-font text-[10px] text-gray-600 flex justify-between uppercase tracking-widest">
+                                    <span>Stream: 0x882_Alpha_Buffer</span>
+                                    <span>[Encrypted_Output]</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="skills" class="mb-72 reveal">
+                <div class="bash-font mb-16 text-gray-600 text-xs uppercase tracking-widest">> systemctl list-units --type=service --state=running</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div onclick="openSkillModal('backend')" class="border border-white/10 p-10 hover:bg-white hover:text-black transition-all group cursor-pointer relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-2 opacity-5 text-[8px] bash-font">SRV_01</div>
+                        <h3 class="font-bold mb-8 text-base tracking-widest uppercase">├── Backend</h3>
+                        <p class="bash-font text-[9px] opacity-40 group-hover:opacity-100 uppercase tracking-[0.2em]">RUST / GO / PYTHON / NODE</p>
+                    </div>
+                    <div onclick="openSkillModal('automation')" class="border border-white/10 p-10 hover:bg-white hover:text-black transition-all group cursor-pointer relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-2 opacity-5 text-[8px] bash-font">SRV_02</div>
+                        <h3 class="font-bold mb-8 text-base tracking-widest uppercase">├── Automation</h3>
+                        <p class="bash-font text-[9px] opacity-40 group-hover:opacity-100 uppercase tracking-[0.2em]">RPA / SCRAPING / CI-CD</p>
+                    </div>
+                    <div onclick="openSkillModal('research')" class="border border-white/10 p-10 hover:bg-white hover:text-black transition-all group cursor-pointer relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-2 opacity-5 text-[8px] bash-font">SRV_03</div>
+                        <h3 class="font-bold mb-8 text-base tracking-widest uppercase">├── Research</h3>
+                        <p class="bash-font text-[9px] opacity-40 group-hover:opacity-100 uppercase tracking-[0.2em]">AUDIT / SECURITY / IA</p>
+                    </div>
+                    <div onclick="openSkillModal('enterprise')" class="border border-white/10 p-10 hover:bg-white hover:text-black transition-all group cursor-pointer relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-2 opacity-5 text-[8px] bash-font">SRV_04</div>
+                        <h3 class="font-bold mb-8 text-base tracking-widest uppercase">└── Enterprise</h3>
+                        <p class="bash-font text-[9px] opacity-40 group-hover:opacity-100 uppercase tracking-[0.2em]">OUTSOURCING / OPTIMIZATION</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="projects" class="mb-72 reveal">
+                <div class="bash-font mb-16 text-gray-600 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+                    <span class="text-xs uppercase tracking-widest">> ls -laR /root/projects/executables --full-width</span>
+                    <div class="flex gap-8">
+                        <button id="prevProject" class="project-nav bash-font text-white text-sm md:text-base disabled:opacity-20 hover:text-gray-400 transition-all uppercase tracking-widest">
+                            [ < PREV_FILE ]
+                        </button>
+                        <button id="nextProject" class="project-nav bash-font text-white text-sm md:text-base disabled:opacity-20 hover:text-gray-400 transition-all uppercase tracking-widest">
+                            [ NEXT_FILE > ]
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="projects-carousel" class="flex overflow-hidden relative border border-white/10 bg-white/[0.005]">
+                    <div id="projects-container" class="flex transition-transform duration-700 ease-in-out w-full">
+                        
+                        <div class="project-item flex-shrink-0 w-full grid lg:grid-cols-2 gap-12 p-10 md:p-20">
+                            <div class="border border-white/10 p-10 hover:bg-white/5 transition-all group relative overflow-hidden">
+                                <div class="bash-font text-[9px] text-gray-600 mb-6 uppercase tracking-[0.3em]">MODE: -rwxr-xr-x // ID: 0x001</div>
+                                <h3 class="text-2xl md:text-4xl font-bold uppercase mb-8 tracking-tighter">Data_Analyzer_Core</h3>
+                                <div class="bash-font text-xs md:text-sm text-gray-500 mb-10 space-y-6 leading-relaxed">
+                                    <p>> Motor de procesamiento asíncrono para datasets masivos en Python.</p>
+                                    <p>> Implementación de hilos paralelos para optimización de reportes forenses.</p>
+                                </div>
+                                <div class="text-right bash-font text-[10px] font-bold underline cursor-pointer hover:text-white transition-colors uppercase tracking-widest">[ VER_REPOSITORIO ]</div>
+                            </div>
+                            <div class="border border-white/10 p-10 hover:bg-white/5 transition-all group relative overflow-hidden">
+                                <div class="bash-font text-[9px] text-gray-600 mb-6 uppercase tracking-[0.3em]">MODE: -rwxr-xr-x // ID: 0x002</div>
+                                <h3 class="text-2xl md:text-4xl font-bold uppercase mb-8 tracking-tighter">Inventory_CLI_v4</h3>
+                                <div class="bash-font text-xs md:text-sm text-gray-500 mb-10 space-y-6 leading-relaxed">
+                                    <p>> Arquitectura C# / .NET Core para gestión de inventarios distribuidos.</p>
+                                    <p>> Persistencia de base de datos local y gestión de concurrencia avanzada.</p>
+                                </div>
+                                <div class="text-right bash-font text-[10px] font-bold underline cursor-pointer hover:text-white transition-colors uppercase tracking-widest">[ VER_BINARIO ]</div>
+                            </div>
+                        </div>
+
+                        <div class="project-item flex-shrink-0 w-full grid lg:grid-cols-2 gap-12 p-10 md:p-20">
+                            <div class="border border-white/10 p-10 hover:bg-white/5 transition-all group relative overflow-hidden">
+                                <div class="bash-font text-[9px] text-gray-600 mb-6 uppercase tracking-[0.3em]">MODE: -rwxr-xr-x // ID: 0x003</div>
+                                <h3 class="text-2xl md:text-4xl font-bold uppercase mb-8 tracking-tighter">Network_Forensics_v2</h3>
+                                <div class="bash-font text-xs md:text-sm text-gray-500 mb-10 space-y-6 leading-relaxed">
+                                    <p>> Escáner de red a bajo nivel para detección de intrusos en tiempo real.</p>
+                                    <p>> Análisis de protocolos TCP/UDP y auditoría de vulnerabilidades LAN.</p>
+                                </div>
+                                <div class="text-right bash-font text-[10px] font-bold underline cursor-pointer hover:text-white transition-colors uppercase tracking-widest">[ DOC_TECNICA ]</div>
+                            </div>
+                            <div class="border border-white/10 p-10 hover:bg-white/5 transition-all group relative overflow-hidden">
+                                <div class="bash-font text-[9px] text-gray-600 mb-6 uppercase tracking-[0.3em]">MODE: -rwxr-xr-x // ID: 0x004</div>
+                                <h3 class="text-2xl md:text-4xl font-bold uppercase mb-8 tracking-tighter">Auto_Workflow_Industrial</h3>
+                                <div class="bash-font text-xs md:text-sm text-gray-500 mb-10 space-y-6 leading-relaxed">
+                                    <p>> Orquestador de tareas críticas mediante agentes autónomos en C#.</p>
+                                    <p>> Integración nativa con webhooks encriptados y APIs corporativas.</p>
+                                </div>
+                                <div class="text-right bash-font text-[10px] font-bold underline cursor-pointer hover:text-white transition-colors uppercase tracking-widest">[ ACCESO_BETA ]</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section id="blog" class="mb-72 reveal">
+                <div class="bash-font mb-16 text-gray-600 text-xs uppercase tracking-widest">> tail -n 10 /var/log/reports.blog --view-files</div>
+                <div class="border border-white/10 bg-white/[0.01] p-10 md:p-24 relative overflow-hidden">
+                    <div class="grid lg:grid-cols-3 gap-20">
+                        <div class="lg:col-span-2 space-y-24">
+                            <article class="group">
+                                <div class="bash-font text-[9px] text-gray-600 mb-4 uppercase tracking-[0.5em]">DATE: 2026.01.12 // ENTRY_ID: 0x0882</div>
+                                <h4 class="text-2xl md:text-4xl font-bold uppercase underline decoration-1 underline-offset-8 decoration-white/20 mb-6 group-hover:text-gray-300 transition-colors">Arquitecturas en Rust y Seguridad de Bajo Nivel</h4>
+                                <p class="bash-font text-xs md:text-sm text-gray-500 leading-relaxed max-w-3xl mb-12 text-justify">Exploramos por qué la seguridad de memoria está redefiniendo el desarrollo de infraestructuras críticas globales y el impacto del compilador de Rust en la prevención de fallos.</p>
+                                
+                                <button onclick="openFullBlog('rust')" class="bash-font text-[9px] font-bold text-white border border-white px-8 py-4 hover:bg-white hover:text-black transition-all uppercase tracking-[0.4em]">
+                                    [ LEER_ARTICULO_COMPLETO_0x882 ]
+                                </button>
+                            </article>
+                            
+                            <article class="group">
+                                <div class="bash-font text-[9px] text-gray-600 mb-4 uppercase tracking-[0.5em]">DATE: 2026.01.05 // ENTRY_ID: 0x0881</div>
+                                <h4 class="text-2xl md:text-4xl font-bold uppercase underline decoration-1 underline-offset-8 decoration-white/20 mb-6 group-hover:text-gray-300 transition-colors">Automatización Industrial vs IA Generativa</h4>
+                                <p class="bash-font text-xs md:text-sm text-gray-500 leading-relaxed max-w-3xl mb-12 text-justify">Cómo integrar modelos de lenguaje masivos en flujos de ingeniería locales sin comprometer la privacidad de los datos mediante procesamiento 'edge'.</p>
+                                
+                                <button onclick="openFullBlog('ia')" class="bash-font text-[9px] font-bold text-white border border-white px-8 py-4 hover:bg-white hover:text-black transition-all uppercase tracking-[0.4em]">
+                                    [ LEER_ARTICULO_COMPLETO_0x881 ]
+                                </button>
+                            </article>
+                        </div>
+                        
+                        <div class="border-l border-white/10 pl-14 hidden lg:block">
+                            <h5 class="bash-font text-[10px] font-bold mb-12 uppercase tracking-[0.3em] text-white"># RECURSOS_RECENTES</h5>
+                            <ul class="bash-font text-[10px] space-y-10 text-gray-600 uppercase tracking-widest">
+                                <li class="hover:text-white transition-colors cursor-pointer flex items-center">
+                                    <span class="mr-4 opacity-30">├──</span> Guía: Python DevOps 2026
+                                </li>
+                                <li class="hover:text-white transition-colors cursor-pointer flex items-center">
+                                    <span class="mr-4 opacity-30">├──</span> Documento: Auditoría en C#
+                                </li>
+                                <li class="hover:text-white transition-colors cursor-pointer flex items-center">
+                                    <span class="mr-4 opacity-30">├──</span> Script: Scraper_Base_v4.py
+                                </li>
+                                <li class="hover:text-white transition-colors cursor-pointer flex items-center">
+                                    <span class="mr-4 opacity-30">├──</span> Manual: Kernel_Hardening
+                                </li>
+                                <li class="hover:text-white transition-colors cursor-pointer flex items-center">
+                                    <span class="mr-4 opacity-30">└──</span> Whitepaper: Dist_Systems
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="contact" class="mb-24 min-h-[70vh] flex flex-col justify-center border border-white/10 p-12 md:p-24 relative overflow-hidden reveal">
+                
+                <div id="contact-status" class="hidden absolute inset-0 z-50 bg-black flex flex-col items-center justify-center bash-font text-center p-10">
+                    <p id="status-message" class="text-xl md:text-3xl animate-pulse text-white font-bold mb-12 uppercase tracking-tighter"></p>
+                    <button onclick="resetForm()" class="mt-8 border border-white px-12 py-5 text-[10px] md:text-xs hover:bg-white hover:text-black transition-all uppercase tracking-[0.3em]">
+                        [ REINICIAR_TERMINAL_ENLACE ]
+                    </button>
+                </div>
+
+                <div class="bash-font mb-20 text-center text-gray-700 uppercase tracking-[0.8em] text-[10px] md:text-xs font-bold">
+                    -- START ENCRYPTED TRANSMISSION --
+                </div>
+                
+                <form id="contact-form" action="https://formspree.io/f/xpqqpdzz" method="POST" class="grid lg:grid-cols-2 gap-24 max-w-7xl mx-auto w-full relative z-10">
+                    <div class="space-y-20">
+                        <div class="border-b border-white/20 pb-5">
+                            <label class="bash-font text-[9px] block opacity-40 uppercase tracking-widest mb-3 font-bold">INPUT_ID (IDENTIDAD):</label>
+                            <input type="text" name="name" required placeholder="Escriba su identidad..." class="w-full bg-transparent py-4 focus:outline-none bash-font text-base md:text-xl text-white placeholder:text-gray-800">
+                        </div>
+                        <div class="border-b border-white/20 pb-5">
+                            <label class="bash-font text-[9px] block opacity-40 uppercase tracking-widest mb-3 font-bold">REPLY_ADDR (ENLACE):</label>
+                            <input type="email" name="email" required placeholder="correo@servidor.com" class="w-full bg-transparent py-4 focus:outline-none bash-font text-base md:text-xl text-white placeholder:text-gray-800">
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="bash-font text-[9px] block opacity-40 uppercase tracking-widest mb-5 font-bold">MESSAGE_PAYLOAD (REQUERIMIENTO):</label>
+                        <textarea name="message" required class="flex-1 bg-white/[0.015] border border-white/10 p-10 focus:border-white outline-none bash-font text-xs md:text-sm text-white placeholder:text-gray-800" placeholder="Describa su requerimiento técnico detalladamente..."></textarea>
+                        
+                        <button type="submit" id="submit-btn" class="mt-14 bg-white text-black py-8 font-bold bash-font text-xs md:text-sm hover:invert transition-all uppercase tracking-[0.6em]">
+                            SUBMIT::TRANSMISSION
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <footer class="py-24 flex flex-col md:flex-row justify-between items-center border-t border-white/5 opacity-20 bash-font text-[10px] tracking-[1.1em] gap-10 uppercase font-bold">
+                <span>LOC: LATAM_MX_NODE_01</span>
+                <span class="text-center">CODE_STUDIOS // EST. 2026 // ALL_SYSTEMS_OPERATIONAL</span>
+                <span>ENC: AES-256-GCM-AUTH</span>
+            </footer>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
