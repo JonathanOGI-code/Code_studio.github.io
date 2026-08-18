@@ -1,31 +1,30 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ISTQB CTFL v4.0 — Capítulo 1</title>
-<style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
-iframe{display:block;width:100vw;height:100vh;border:0;background:#000}
-</style>
-</head>
-<body>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ISTQB CTFL v4.0 — Capítulo 1</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{display:block;width:100vw;height:100vh;border:0;background:#000}</style></head><body>
 <iframe id="deck" title="ISTQB CTFL v4.0 — Capítulo 1"></iframe>
 <script>
-const frame=document.getElementById('deck');
-frame.src='presentation.html'+location.hash;
+const frame=document.getElementById('deck'); frame.src='presentation.html';
 frame.addEventListener('load',()=>{
-  const w=frame.contentWindow,d=w.document;
-  const s=d.createElement('style');
-  s.textContent=`.slide-inner{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;box-shadow:none!important}`;
-  d.head.appendChild(s);
-  const original=w.history.replaceState.bind(w.history);
-  w.history.replaceState=(state,title,url)=>{
-    original(state,title,url);
-    try{const hash=new URL(url,w.location.href).hash;if(hash)history.replaceState(null,'',hash)}catch(e){}
-  };
+ const w=frame.contentWindow,d=w.document;
+ const style=d.createElement('style'); style.textContent=`
+ html,body,.deck,.slide-inner{background:#000!important}.deck:before{display:none!important}.slide-inner{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;box-shadow:none!important}
+ .slide-inner:before{background-image:linear-gradient(rgba(255,255,255,.014) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.014) 1px,transparent 1px)!important}
+ .slide.active h1,.slide.active h2{animation:titleIn .75s cubic-bezier(.2,.8,.2,1) both}.slide.active .lead{animation:fadeUp .75s .14s both}.slide.active .card,.slide.active .principle,.slide.active .proc,.slide.active .step{animation:cardIn .65s both}.slide.active .card:nth-child(2),.slide.active .principle:nth-child(2),.slide.active .proc:nth-child(2),.slide.active .step:nth-child(2){animation-delay:.08s}.slide.active .card:nth-child(3),.slide.active .principle:nth-child(3),.slide.active .proc:nth-child(3),.slide.active .step:nth-child(3){animation-delay:.16s}.slide.active .card:nth-child(4),.slide.active .principle:nth-child(4),.slide.active .proc:nth-child(4),.slide.active .step:nth-child(4){animation-delay:.24s}.slide.active .card:nth-child(5),.slide.active .principle:nth-child(5),.slide.active .proc:nth-child(5),.slide.active .step:nth-child(5){animation-delay:.32s}.slide.active .card:nth-child(6),.slide.active .principle:nth-child(6),.slide.active .proc:nth-child(6){animation-delay:.40s}.slide.active .principle:nth-child(7),.slide.active .proc:nth-child(7){animation-delay:.48s}
+ .card{transition:transform .3s ease,border-color .3s ease,background .3s ease}.card:hover{transform:translateY(-6px);border-color:#666;background:rgba(255,255,255,.04)}.rule{animation:scan 2.4s ease-in-out infinite alternate}.ghost-no{animation:ghost 4s ease-in-out infinite alternate}.controls{box-shadow:0 0 35px rgba(255,255,255,.05)!important}
+ .riskbar{height:5px;background:#171717;margin-top:14px;overflow:hidden}.riskbar i{display:block;height:100%;background:#fff;transform-origin:left;animation:grow 1.3s .35s both}.matrix{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-top:24px}.matrix div{border:1px solid #292929;padding:24px;min-height:125px;transition:.3s}.matrix div:hover{background:#0b0b0b;border-color:#666;transform:scale(1.015)}
+ @keyframes titleIn{from{opacity:0;transform:translateY(32px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}@keyframes scan{from{opacity:.25;transform:scaleX(.55)}to{opacity:.8;transform:scaleX(1)}}@keyframes ghost{from{opacity:.35;transform:translateY(-5px)}to{opacity:.8;transform:translateY(7px)}}@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}`;
+ d.head.appendChild(style);
+ const deck=d.querySelector('.deck'), controls=d.querySelector('.controls');
+ const extra=[
+ {n:'09',t:'Niveles de prueba',lead:'Las pruebas se realizan en distintos niveles para encontrar problemas en diferentes partes del sistema.',body:`<div class="grid4" style="margin-top:34px"><article class="card"><div class="card-label">01</div><h3>Pruebas de componente</h3><p>Evalúan unidades o componentes individuales de forma aislada.</p></article><article class="card"><div class="card-label">02</div><h3>Pruebas de integración</h3><p>Comprueban interfaces e interacciones entre componentes o sistemas.</p></article><article class="card"><div class="card-label">03</div><h3>Pruebas de sistema</h3><p>Evalúan el comportamiento del sistema completo frente a sus requisitos.</p></article><article class="card"><div class="card-label">04</div><h3>Pruebas de aceptación</h3><p>Determinan si el producto satisface necesidades y está listo para su uso.</p></article></div>`},
+ {n:'10',t:'Pruebas basadas en riesgo',lead:'No todo puede probarse con la misma profundidad. El riesgo ayuda a decidir dónde concentrar el esfuerzo.',body:`<div class="grid3" style="margin-top:34px"><article class="card"><div class="card-label">Riesgo</div><h3>Probabilidad × Impacto</h3><p>Cuanto mayor sea la posibilidad de fallo y sus consecuencias, mayor atención merece.</p><div class="riskbar"><i style="width:92%"></i></div></article><article class="card"><div class="card-label">Prioridad</div><h3>Probar primero lo crítico</h3><p>Funciones financieras, seguridad, datos y procesos esenciales suelen requerir mayor cobertura.</p><div class="riskbar"><i style="width:76%"></i></div></article><article class="card"><div class="card-label">Decisión</div><h3>Usar evidencia</h3><p>Los resultados permiten ajustar el esfuerzo y apoyar decisiones de liberación.</p><div class="riskbar"><i style="width:61%"></i></div></article></div>`},
+ {n:'11',t:'Independencia de las pruebas',lead:'Una perspectiva diferente puede descubrir defectos que el autor original no detecta.',body:`<div class="matrix"><div><div class="card-label">Menor independencia</div><h3>La misma persona prueba su propio trabajo.</h3><p class="lead" style="font-size:15px">Conoce profundamente la solución, pero puede compartir sus propios supuestos.</p></div><div><div class="card-label">Colaboración</div><h3>Otro miembro del equipo prueba el producto.</h3><p class="lead" style="font-size:15px">Aporta una mirada distinta sin alejarse del contexto del equipo.</p></div><div><div class="card-label">Equipo especializado</div><h3>Testers independientes dentro de la organización.</h3><p class="lead" style="font-size:15px">Pueden cuestionar supuestos y aplicar técnicas especializadas.</p></div><div><div class="card-label">Idea clave</div><h3>Independencia no significa aislamiento.</h3><p class="lead" style="font-size:15px">La comunicación y la colaboración siguen siendo esenciales para la calidad.</p></div></div>`},
+ {n:'12',t:'Mapa mental del capítulo',lead:'El capítulo 1 conecta calidad, riesgo, actividades, personas y evidencia en un mismo proceso.',body:`<div class="flow" style="grid-template-columns:repeat(5,1fr);padding-top:60px"><div class="step"><span class="big">Prevenir</span><p>Empezar temprano y revisar productos de trabajo.</p></div><div class="step"><span class="big">Detectar</span><p>Encontrar defectos y provocar fallos relevantes.</p></div><div class="step"><span class="big">Evaluar</span><p>Medir calidad y riesgo con evidencia.</p></div><div class="step"><span class="big">Comunicar</span><p>Compartir resultados para apoyar decisiones.</p></div><div class="step"><span class="big">Mejorar</span><p>Aprender de causas raíz y fortalecer el proceso.</p></div></div><div class="quote"><strong>Idea final:</strong> probar no es intentar demostrar perfección; es obtener información útil para comprender la calidad y reducir el riesgo.</div>`}
+ ];
+ extra.forEach(x=>{const s=d.createElement('section');s.className='slide';s.dataset.title=x.t;s.innerHTML=`<div class="slide-inner"><div class="top"><span>Diapositiva ${Number(x.n)}</span><span class="rule"></span><span>${x.t}</span></div><div class="ghost-no">${x.n}</div><h2>${x.t}</h2><p class="lead">${x.lead}</p>${x.body}</div>`;deck.insertBefore(s,controls)});
+ const slides=[...d.querySelectorAll('.slide')],bar=d.getElementById('bar'),count=d.getElementById('count');let i=Math.max(0,Math.min(11,(Number(location.hash.slice(1))||1)-1));
+ const show=n=>{i=(n+slides.length)%slides.length;slides.forEach((s,k)=>{s.classList.toggle('active',k===i);s.classList.toggle('previous',k<i)});bar.style.width=((i+1)/12*100)+'%';count.textContent=String(i+1).padStart(2,'0')+' / 12';history.replaceState(null,'','#'+(i+1));};
+ d.addEventListener('keydown',e=>{if(['ArrowRight',' ','ArrowLeft'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();show(i+(e.key==='ArrowLeft'?-1:1))}},true);
+ d.getElementById('next').addEventListener('click',e=>{e.stopImmediatePropagation();show(i+1)},true);d.getElementById('prev').addEventListener('click',e=>{e.stopImmediatePropagation();show(i-1)},true);
+ let sx=0;d.addEventListener('touchstart',e=>sx=e.changedTouches[0].screenX,true);d.addEventListener('touchend',e=>{let dx=e.changedTouches[0].screenX-sx;if(Math.abs(dx)>55){e.stopImmediatePropagation();show(i+(dx<0?1:-1))}},true);show(i);
 });
-window.addEventListener('hashchange',()=>{try{frame.contentWindow.location.hash=location.hash}catch(e){}});
-</script>
-</body>
-</html>
+</script></body></html>
