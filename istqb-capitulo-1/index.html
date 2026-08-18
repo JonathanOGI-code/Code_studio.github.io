@@ -1,1 +1,31 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISTQB CTFL v4.0 — Capítulo 1</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+iframe{display:block;width:100vw;height:100vh;border:0;background:#000}
+</style>
+</head>
+<body>
+<iframe id="deck" title="ISTQB CTFL v4.0 — Capítulo 1"></iframe>
+<script>
+const frame=document.getElementById('deck');
+frame.src='presentation.html'+location.hash;
+frame.addEventListener('load',()=>{
+  const w=frame.contentWindow,d=w.document;
+  const s=d.createElement('style');
+  s.textContent=`.slide-inner{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;box-shadow:none!important}`;
+  d.head.appendChild(s);
+  const original=w.history.replaceState.bind(w.history);
+  w.history.replaceState=(state,title,url)=>{
+    original(state,title,url);
+    try{const hash=new URL(url,w.location.href).hash;if(hash)history.replaceState(null,'',hash)}catch(e){}
+  };
+});
+window.addEventListener('hashchange',()=>{try{frame.contentWindow.location.hash=location.hash}catch(e){}});
+</script>
+</body>
+</html>
